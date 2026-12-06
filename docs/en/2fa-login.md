@@ -11,7 +11,7 @@ do the second step, then ask AuthGate.
 browser              your backend                     AuthGate
   │ user + password ───► check password
   │                      GET /api/factors/{subjectId}
-  │                      ◄── {pin, webauthn}
+  │                      ◄── {pin, webauthn, recoveryCodesLeft}
   │ ◄── which factors ── half session
   │ chosen factor ─────► POST /api/challenges {subjectId, purpose: "login", factor}
   │                      ◄── {challengeId, expiresAt, publicKey?}
@@ -50,7 +50,8 @@ if (status === 200) {
 }
 ```
 
-Send exactly one of `pin` and `credential`. See [Verify the token](/docs/verify-token) for
+Send exactly one of `pin`, `credential` and `recoveryCode`. When `recoveryCodesLeft` is above 0, also offer "use a
+recovery code" ([Recovery codes](/docs/recovery)). See [Verify the token](/docs/verify-token) for
 `verifyAuthGateToken`.
 
 Keep `challengeId` on your side. AuthGate ties a challenge to your client, not to a browser,

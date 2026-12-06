@@ -51,10 +51,31 @@ Lists what the subject has enrolled. An unknown subject gets `pin: false` and an
   "pin": true,
   "webauthn": [
     { "credentialId": "base64url", "createdAt": "2026-11-06T10:00:00Z", "lastUsedAt": null }
-  ]
+  ],
+  "recoveryCodesLeft": 10
 }
 ```
 
+`recoveryCodesLeft` is how many recovery codes the subject has left.
+
+- Errors: `invalid_id`
+
+### POST /api/factors/recovery-codes
+
+Replaces any earlier set with ten new recovery codes and clears the codes' lockout. The codes
+appear only in this answer. See [Recovery codes](/docs/recovery).
+
+- Request: `{subjectId}`
+- Success: `201 {codes, recoveryCodesLeft}`. `codes` holds ten strings like `XXXXX-XXXXX`, and
+  `recoveryCodesLeft` is `10`.
+- Errors: `invalid_json`, `invalid_id`, `conflict`. A `conflict` means another regeneration, or a
+  code being used, got there first. Retry.
+
+### DELETE /api/factors/recovery-codes/{subjectId}
+
+Removes the subject's recovery codes.
+
+- Success: `204`, also when there were none
 - Errors: `invalid_id`
 
 ## Passkey registration
@@ -91,21 +112,26 @@ Removes one passkey. `subjectId` is required.
 
 Opens a single-use challenge, valid for five minutes.
 
-- Request: `{subjectId, purpose, factor}`. `factor` is `pin` or `webauthn`.
+- Request: `{subjectId, purpose, factor}`. `factor` is `pin`, `webauthn` or `recovery_code`.
 - Success: `201 {challengeId, expiresAt, publicKey?}`. `publicKey` is present only for
   `webauthn` and holds the options for `navigator.credentials.get`, with binary values as
   base64url.
-- Errors: `invalid_json`, `invalid_id`, `wrong_factor`, `factor_not_found`, `locked`
+- Errors: `invalid_json`, `invalid_id`, `wrong_factor`, `factor_not_found`, `locked`. For
+  `recovery_code`, `factor_not_found` means no codes are left and `locked` means the codes are locked.
 
 ### POST /api/challenges/{challengeId}/verify
 
 Checks the answer and, if it is right, issues a token. A PIN challenge allows `maxAttempts` from
-your PIN policy, and a passkey challenge allows three attempts.
+your PIN policy, and a passkey challenge allows three attempts. A recovery code challenge also
+follows your PIN policy, with a failure counter apart from the PIN's.
 
-- Request: exactly one of `{pin}` and `{credential}`
-- Success: `200 {token, expiresAt, factor}`. See [Verify the token](/docs/verify-token).
+- Request: exactly one of `{pin}`, `{credential}` and `{recoveryCode}`. A recovery code ignores
+  case, spaces and dashes.
+- Success: `200 {token, expiresAt, factor}`. For a recovery code, `factor` is `recovery_code`, the
+  answer also has `recoveryCodesLeft`, and the token has `amr: ["recovery_code"]`. The code is
+  spent. See [Verify the token](/docs/verify-token).
 - Errors: `invalid_json`, `invalid_id`, `verification_failed`, `wrong_factor`,
-  `factor_not_found`, `locked`, `challenge_gone`
+  `factor_not_found`, `locked`, `challenge_gone`, `conflict`
 
 ## Public keys
 

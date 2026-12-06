@@ -100,14 +100,14 @@ else nok "EOF answer (rc=$rc)"; cat "$tmp/out"; fi
 
 run "replace auth-app-stg" stg --replace
 if [ "$rc" -eq 0 ] && [ "$(posts)" -eq 1 ] && [ "$(puts)" -eq 1 ] \
-  && grep 'ssm put-parameter' "$CALLS" | grep -q -e '--overwrite' \
+  && grep -q -e '--overwrite' <<<"$(grep 'ssm put-parameter' "$CALLS")" \
   && [ "$(jq -r .rpId "$BODY_COPY")" = "authgatehq.com" ] \
   && [ "$(jq -r '.origins[0]' "$BODY_COPY")" = "https://authgatehq.com" ] \
   && grep -q "disable the old client old-client-id in the Console" "$tmp/out" \
   && grep -q "AUTHGATE_CLIENT_ID=new-client-id" "$tmp/out"; then
   ok "--replace with the exact answer: one POST (right rpId, origin), one overwrite, old id printed"
 else nok "exact answer (rc=$rc)"; cat "$CALLS" "$tmp/out"; fi
-if grep '^curl ' "$CALLS" | grep -q -e '--connect-timeout 5 --max-time 30'; then
+if grep -q -e '--connect-timeout 5 --max-time 30' <<<"$(grep '^curl ' "$CALLS")"; then
   ok "the POST has a connect and a total timeout"
 else nok "the POST has no timeouts"; cat "$CALLS"; fi
 if ! grep -q -e "$ADMIN_SECRET" -e "$CLIENT_SECRET" "$CALLS" "$tmp/out"; then

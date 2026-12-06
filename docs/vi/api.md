@@ -52,10 +52,31 @@ rỗng.
   "pin": true,
   "webauthn": [
     { "credentialId": "base64url", "createdAt": "2026-11-06T10:00:00Z", "lastUsedAt": null }
-  ]
+  ],
+  "recoveryCodesLeft": 10
 }
 ```
 
+`recoveryCodesLeft` là số mã khôi phục subject còn lại.
+
+- Lỗi: `invalid_id`
+
+### POST /api/factors/recovery-codes
+
+Thay bộ mã cũ bằng mười mã khôi phục mới, đồng thời xoá trạng thái khoá của các mã. Mã chỉ xuất hiện
+trong câu trả lời này. Xem [Mã khôi phục](/docs/recovery).
+
+- Request: `{subjectId}`
+- Thành công: `201 {codes, recoveryCodesLeft}`. `codes` là mười chuỗi dạng `XXXXX-XXXXX`, còn
+  `recoveryCodesLeft` là `10`.
+- Lỗi: `invalid_json`, `invalid_id`, `conflict`. `conflict` nghĩa là một lần tạo mới khác, hoặc một
+  lần dùng mã, vừa chạy trước. Gọi lại.
+
+### DELETE /api/factors/recovery-codes/{subjectId}
+
+Gỡ các mã khôi phục của subject.
+
+- Thành công: `204`, kể cả khi không có mã nào
 - Lỗi: `invalid_id`
 
 ## Đăng ký passkey
@@ -93,20 +114,25 @@ Gỡ một passkey. Bắt buộc gửi kèm `subjectId`.
 
 Mở challenge dùng một lần, có hiệu lực năm phút.
 
-- Request: `{subjectId, purpose, factor}`. `factor` là `pin` hoặc `webauthn`.
+- Request: `{subjectId, purpose, factor}`. `factor` là `pin`, `webauthn` hoặc `recovery_code`.
 - Thành công: `201 {challengeId, expiresAt, publicKey?}`. `publicKey` chỉ có với `webauthn`, chứa
   options cho `navigator.credentials.get`, giá trị binary ở dạng base64url.
-- Lỗi: `invalid_json`, `invalid_id`, `wrong_factor`, `factor_not_found`, `locked`
+- Lỗi: `invalid_json`, `invalid_id`, `wrong_factor`, `factor_not_found`, `locked`. Với
+  `recovery_code`, `factor_not_found` nghĩa là hết mã, còn `locked` nghĩa là các mã đang bị khoá.
 
 ### POST /api/challenges/{challengeId}/verify
 
 Kiểm tra câu trả lời, đúng thì cấp token. Challenge PIN cho thử `maxAttempts` lần, theo PIN policy của
-bạn. Challenge passkey cho thử ba lần.
+bạn. Challenge passkey cho thử ba lần. Challenge mã khôi phục cũng theo PIN policy, nhưng bộ đếm sai tách
+riêng với PIN.
 
-- Request: đúng một trong hai, `{pin}` hoặc `{credential}`
-- Thành công: `200 {token, expiresAt, factor}`. Xem [Verify token](/docs/verify-token).
+- Request: đúng một trong ba, `{pin}`, `{credential}` hoặc `{recoveryCode}`. Mã khôi phục không phân
+  biệt chữ hoa chữ thường, và bỏ qua dấu cách lẫn dấu gạch ngang.
+- Thành công: `200 {token, expiresAt, factor}`. Với mã khôi phục, `factor` là `recovery_code`, câu
+  trả lời có thêm `recoveryCodesLeft`, và token mang `amr: ["recovery_code"]`. Mã đó coi như đã dùng. Xem
+  [Verify token](/docs/verify-token).
 - Lỗi: `invalid_json`, `invalid_id`, `verification_failed`, `wrong_factor`, `factor_not_found`,
-  `locked`, `challenge_gone`
+  `locked`, `challenge_gone`, `conflict`
 
 ## Public key
 

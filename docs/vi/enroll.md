@@ -15,6 +15,8 @@ Chỉ cho đăng ký khi user đã đăng nhập. Lấy `subjectId` từ session
 
 ## PIN
 
+Sau yếu tố đầu tiên, hãy [cấp luôn mã khôi phục](/docs/recovery), để user có đường quay lại nếu mất nó.
+
 ```ts
 const { status } = await authGate('POST', '/api/factors/pin', { subjectId: user.id, pin });
 ```
@@ -129,12 +131,14 @@ export function serializeCredential(cred: PublicKeyCredential) {
 
 | Call | Kết quả |
 |---|---|
-| `GET /api/factors/{subjectId}` | `200 {pin, webauthn: [{credentialId, createdAt, lastUsedAt}]}` |
+| `GET /api/factors/{subjectId}` | `200 {pin, webauthn: [{credentialId, createdAt, lastUsedAt}], recoveryCodesLeft}` |
 | `DELETE /api/factors/pin/{subjectId}` | `204`, kể cả khi không có PIN |
 | `DELETE /api/webauthn/credentials/{credentialId}?subjectId={subjectId}` | `204`, kể cả khi không có passkey đó |
+| `POST /api/factors/recovery-codes` | `201 {codes, recoveryCodesLeft: 10}`, thay bộ mã cũ nếu có |
+| `DELETE /api/factors/recovery-codes/{subjectId}` | `204`, kể cả khi không có mã nào |
 
-Subject AuthGate chưa biết thì call xem danh sách vẫn trả `{pin: false, webauthn: []}`, không báo lỗi.
+Subject AuthGate chưa biết thì call xem danh sách vẫn trả `{pin: false, webauthn: [], recoveryCodesLeft: 0}`, không báo lỗi.
 Đưa id vào path hoặc query thì encode bằng `encodeURIComponent`.
 
-Xoá user bên bạn thì lấy danh sách yếu tố của họ rồi gỡ từng cái, vì AuthGate không biết user đó đã bị
+Xoá user bên bạn thì lấy danh sách yếu tố của họ rồi gỡ từng cái, kể cả [mã khôi phục](/docs/recovery), vì AuthGate không biết user đó đã bị
 xoá.

@@ -30,8 +30,8 @@ browser ◄── your session or your action
 - Mọi màn hình: form nhập PIN, prompt passkey, trang cài đặt.
 - Verify từng token, rồi quyết định token đó cho phép làm gì.
 - Lúc nào cần hỏi: thao tác nào phải xác thực, chấp nhận yếu tố nào.
-- Khôi phục tài khoản: AuthGate không có flow reset. User mất PIN hoặc passkey thì bạn tự xác minh
-  họ theo cách của bạn, rồi cho đăng ký lại.
+- Khôi phục tài khoản: AuthGate có [mã khôi phục](/docs/recovery), dùng thay cho yếu tố thứ hai. User
+  mất sạch yếu tố lẫn mã thì vẫn cần quy trình của bạn: bạn tự xác minh họ, rồi cho đăng ký lại.
 - Mọi thứ xung quanh: email, audit log, rate limit cho endpoint của bạn.
 
 AuthGate v1 chưa có discoverable credential, nên login bằng passkey vẫn phải nhập username trước.

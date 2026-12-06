@@ -16,6 +16,9 @@ has a factor, [step up](/docs/step-up) first.
 
 ## PIN
 
+After the first factor, also [issue recovery codes](/docs/recovery), so the user has a way back
+if they lose it.
+
 ```ts
 const { status } = await authGate('POST', '/api/factors/pin', { subjectId: user.id, pin });
 ```
@@ -129,12 +132,15 @@ export function serializeCredential(cred: PublicKeyCredential) {
 
 | Call | Result |
 |---|---|
-| `GET /api/factors/{subjectId}` | `200 {pin, webauthn: [{credentialId, createdAt, lastUsedAt}]}` |
+| `GET /api/factors/{subjectId}` | `200 {pin, webauthn: [{credentialId, createdAt, lastUsedAt}], recoveryCodesLeft}` |
 | `DELETE /api/factors/pin/{subjectId}` | `204`, also when there was no PIN |
 | `DELETE /api/webauthn/credentials/{credentialId}?subjectId={subjectId}` | `204`, also when there was no such passkey |
+| `POST /api/factors/recovery-codes` | `201 {codes, recoveryCodesLeft: 10}`, replaces any earlier set |
+| `DELETE /api/factors/recovery-codes/{subjectId}` | `204`, also when there were none |
 
-An unknown subject isn't an error: the list answers `{pin: false, webauthn: []}`. Encode ids
+An unknown subject isn't an error: the list answers `{pin: false, webauthn: [], recoveryCodesLeft: 0}`. Encode ids
 with `encodeURIComponent` when you put them in a path or query.
 
-When you delete a user, list their factors and remove each one, because AuthGate doesn't know
+When you delete a user, list their factors and remove each one, including their
+[recovery codes](/docs/recovery), because AuthGate doesn't know
 your users are gone.
