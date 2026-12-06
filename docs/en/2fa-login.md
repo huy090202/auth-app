@@ -50,7 +50,7 @@ if (status === 200) {
 }
 ```
 
-Send exactly one of `pin` and `credential`. When `recoveryCodesLeft` is above 0, also offer "use a
+Send exactly one of `pin`, `credential` and `recoveryCode`. When `recoveryCodesLeft` is above 0, also offer "use a
 recovery code" ([Recovery codes](/docs/recovery)). See [Verify the token](/docs/verify-token) for
 `verifyAuthGateToken`.
 

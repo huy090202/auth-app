@@ -50,7 +50,7 @@ if (status === 200) {
 }
 ```
 
-Gửi đúng một trong hai: `pin` hoặc `credential`. Khi `recoveryCodesLeft` lớn hơn 0, hãy thêm lựa
+Gửi đúng một trong ba: `pin`, `credential` hoặc `recoveryCode`. Khi `recoveryCodesLeft` lớn hơn 0, hãy thêm lựa
 chọn "dùng mã khôi phục" ([Mã khôi phục](/docs/recovery)). Hàm `verifyAuthGateToken` nằm ở trang
 [Verify token](/docs/verify-token).
 
