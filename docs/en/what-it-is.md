@@ -34,8 +34,9 @@ browser ◄── your session or your action
 - Every screen: the PIN form, the passkey prompt, and the settings page.
 - Verifying each token and deciding what it allows.
 - Deciding when to ask: which actions need a check and which factors you accept.
-- Recovery. AuthGate has no reset flow. If a user loses a factor, you confirm who they
-  are your own way, then enroll a new one.
+- Recovery. AuthGate offers [recovery codes](/docs/recovery), which stand in for the second
+  factor. A user who has lost every factor and every code still needs your own process: you
+  confirm who they are, then let them enroll again.
 - Everything around the check: emails, your audit log, and limits on your own endpoints.
 
 AuthGate v1 has no discoverable credentials, so passkey login needs a username first.

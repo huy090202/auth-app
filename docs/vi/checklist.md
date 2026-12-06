@@ -53,6 +53,7 @@ Tối thiểu phải xử lý sai PIN, bị khoá và challenge hết hạn. Xem
   trước đó là user nào.
 - Thêm, đổi hoặc gỡ yếu tố phải có session đầy đủ, và phải qua step-up nếu user đã có yếu tố.
 - Endpoint của riêng bạn có rate limit.
-- Có quy trình khôi phục cho user mất yếu tố.
+- Có quy trình khôi phục cho user mất yếu tố: [mã khôi phục](/docs/recovery) cấp sau yếu tố đầu tiên,
+  và quy trình thủ công của bạn cho user không còn mã nào.
 - Xoá user thì gỡ luôn các yếu tố của họ. Xem
   [Xem và gỡ yếu tố](/docs/enroll#xem-va-go-yeu-to).

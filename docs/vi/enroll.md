@@ -15,6 +15,8 @@ Chỉ cho đăng ký khi user đã đăng nhập. Lấy `subjectId` từ session
 
 ## PIN
 
+Sau yếu tố đầu tiên, hãy [cấp luôn mã khôi phục](/docs/recovery), để user có đường quay lại nếu mất nó.
+
 ```ts
 const { status } = await authGate('POST', '/api/factors/pin', { subjectId: user.id, pin });
 ```

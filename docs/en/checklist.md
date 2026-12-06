@@ -55,6 +55,7 @@ Handle at least a wrong PIN, a lockout and an expired challenge. See [Errors](/d
 - Adding, changing or removing a factor needs a full session, plus a step-up if the user already
   has a factor.
 - Your own endpoints are rate limited.
-- You have a recovery process for users who lose their factor.
+- You have a recovery process for users who lose their factor: [recovery codes](/docs/recovery)
+  issued after the first factor, and your own manual process for a user with none left.
 - Deleting a user also removes their factors. See
   [List and remove factors](/docs/enroll#list-and-remove-factors).

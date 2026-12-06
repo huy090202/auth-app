@@ -53,7 +53,7 @@ Three more claims are there if you need them:
 
 | Claim | Meaning |
 |---|---|
-| `amr` | `["pin"]` or `["webauthn"]`: which factor was used. Check it if an action accepts only certain factors. |
+| `amr` | `["pin"]`, `["webauthn"]` or `["recovery_code"]`: which factor was used. Check it if an action accepts only certain factors. |
 | `iat` | when the token was issued |
 | `jti` | the challenge id, unique per token. Track it if you need [single use](/docs/step-up#single-use). |
 

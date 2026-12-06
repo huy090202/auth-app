@@ -54,7 +54,7 @@ Token còn ba claim khác, cần thì dùng:
 
 | Claim | Ý nghĩa |
 |---|---|
-| `amr` | `["pin"]` hoặc `["webauthn"]`: yếu tố user đã dùng. Thao tác nào chỉ chấp nhận một số yếu tố thì phải kiểm tra claim này. |
+| `amr` | `["pin"]`, `["webauthn"]` hoặc `["recovery_code"]`: yếu tố user đã dùng. Thao tác nào chỉ chấp nhận một số yếu tố thì phải kiểm tra claim này. |
 | `iat` | thời điểm cấp token |
 | `jti` | id của challenge, mỗi token một giá trị. Cần token [dùng một lần](/docs/step-up#chi-dung-mot-lan) thì lưu lại. |
 

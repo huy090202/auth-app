@@ -16,6 +16,9 @@ has a factor, [step up](/docs/step-up) first.
 
 ## PIN
 
+After the first factor, also [issue recovery codes](/docs/recovery), so the user has a way back
+if they lose it.
+
 ```ts
 const { status } = await authGate('POST', '/api/factors/pin', { subjectId: user.id, pin });
 ```
