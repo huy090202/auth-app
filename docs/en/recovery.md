@@ -27,8 +27,11 @@ const { status, data } = await authGate('POST', '/api/factors/recovery-codes', {
   log them or store them yourself.
 - Issuing replaces any earlier set. The old codes stop working at once, and the codes' lockout
   is cleared. Offer a "generate new codes" button, and say that it invalidates the old set.
-- Issue them only for a signed-in user, with `subjectId` from your session. If the user already
-  has a factor, [step up](/docs/step-up) first, like any change to their factors.
+- Issue them only for a signed-in user, with `subjectId` from your session. The first set, issued
+  in the same session as the first enrollment, needs no extra step-up. After that, a new set needs
+  a [step-up](/docs/step-up) with a PIN or a passkey. Otherwise someone who only knows the password
+  can mint a fresh set and pass the second factor with it. Never accept a `recovery_code` token as
+  the step-up for issuing a new set.
 - A `409 conflict` means another regeneration, or a code being used, got there first. Retry.
 
 To see how many codes remain, read `recoveryCodesLeft` from `GET /api/factors/{subjectId}`, and
@@ -84,7 +87,12 @@ AuthGate doesn't decide what a recovery code may do. You do, by reading `amr`:
 - Let it finish the second step of login.
 - Don't let it authorise the sensitive actions that need a PIN or a passkey, unless you choose to.
 - Send the user straight to [enroll a new PIN or passkey](/docs/enroll), because they got in
-  without a working factor. Show `recoveryCodesLeft`, and offer a new set when it is low.
+  without a working factor. Enrolling a factor normally needs a step-up, and this user can't pass
+  one. So accept the `recovery_code` token as the step-up for enrolling: open the challenge with a
+  `purpose` you choose, such as `enroll-factor`, and check that purpose and `sub` on the token.
+  `POST /api/factors/pin` sets or replaces the PIN, so a lost PIN is replaced in one call.
+- Show `recoveryCodesLeft`, and offer a new set when it is low. That step-up needs a PIN or a
+  passkey, so the new factor comes first.
 
 ## When a user has lost everything
 

@@ -27,8 +27,11 @@ const { status, data } = await authGate('POST', '/api/factors/recovery-codes', {
   lưu.
 - Cấp mới sẽ thay bộ cũ. Mã cũ hết dùng được ngay, và trạng thái khoá của các mã được xoá. Hãy làm
   nút "tạo mã mới", và nói rõ rằng nút này làm bộ cũ vô hiệu.
-- Chỉ cấp cho user đã đăng nhập, với `subjectId` lấy từ session. User đã có yếu tố rồi thì
-  [step-up](/docs/step-up) trước, như mọi thay đổi khác với yếu tố của họ.
+- Chỉ cấp cho user đã đăng nhập, với `subjectId` lấy từ session. Bộ đầu tiên, cấp trong cùng session
+  với lần đăng ký yếu tố đầu tiên, không cần thêm step-up. Từ bộ thứ hai trở đi, cấp mới phải qua
+  [step-up](/docs/step-up) bằng PIN hoặc passkey. Nếu không, người chỉ biết mật khẩu có thể tự tạo bộ
+  mã mới rồi qua luôn yếu tố thứ hai. Đừng bao giờ chấp nhận token `recovery_code` làm step-up để cấp
+  bộ mã mới.
 - `409 conflict` nghĩa là một lần tạo mới khác, hoặc một lần dùng mã, vừa chạy trước. Gọi lại.
 
 Muốn biết còn bao nhiêu mã, đọc `recoveryCodesLeft` từ `GET /api/factors/{subjectId}`, và gợi ý user
@@ -74,7 +77,7 @@ if (status === 200) {
 
 Cứ gửi mã đúng như user gõ. AuthGate bỏ qua chữ hoa chữ thường, dấu cách và dấu gạch ngang, nên
 `k7qx2 m9ptr` vẫn dùng được. Gửi đúng một trong ba field `pin`, `credential` và `recoveryCode`, nếu
-không sẽ nhận `400 invalid_json`. Mã đúng bị dùng hết ngay, kể cả khi sau đó bạn không dùng được
+không sẽ nhận `400 invalid_json`. Mã đúng bị vô hiệu ngay, kể cả khi sau đó bạn không dùng được
 token.
 
 ### Token nói gì
@@ -85,7 +88,12 @@ quyết định mã khôi phục được làm gì, bạn quyết bằng cách �
 - Cho nó hoàn tất bước thứ hai của login.
 - Đừng để nó cho phép các thao tác nhạy cảm vốn đòi PIN hoặc passkey, trừ khi bạn chủ động chọn vậy.
 - Đưa user thẳng tới bước [đăng ký PIN hoặc passkey mới](/docs/enroll), vì họ vào được mà chưa có
-  yếu tố nào dùng được. Hiện `recoveryCodesLeft`, và mời tạo bộ mới khi còn ít.
+  yếu tố nào dùng được. Đăng ký yếu tố thường đòi step-up, mà user này không qua được. Vì vậy hãy chấp
+  nhận token `recovery_code` làm step-up cho việc đăng ký: mở challenge với một `purpose` bạn tự chọn,
+  ví dụ `enroll-factor`, rồi kiểm tra đúng purpose và `sub` trên token. `POST /api/factors/pin` đặt
+  mới hoặc thay PIN, nên PIN bị mất được thay chỉ bằng một call.
+- Hiện `recoveryCodesLeft`, và mời tạo bộ mới khi còn ít. Bước step-up đó cần PIN hoặc passkey, nên
+  yếu tố mới phải có trước.
 
 ## Khi user mất sạch
 

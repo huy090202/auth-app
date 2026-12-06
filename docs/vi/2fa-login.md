@@ -11,7 +11,7 @@ quyền làm bước thứ hai, rồi gọi AuthGate.
 browser              your backend                     AuthGate
   │ user + password ───► check password
   │                      GET /api/factors/{subjectId}
-  │                      ◄── {pin, webauthn}
+  │                      ◄── {pin, webauthn, recoveryCodesLeft}
   │ ◄── which factors ── half session
   │ chosen factor ─────► POST /api/challenges {subjectId, purpose: "login", factor}
   │                      ◄── {challengeId, expiresAt, publicKey?}
@@ -50,7 +50,8 @@ if (status === 200) {
 }
 ```
 
-Gửi đúng một trong hai: `pin` hoặc `credential`. Hàm `verifyAuthGateToken` nằm ở trang
+Gửi đúng một trong hai: `pin` hoặc `credential`. Khi `recoveryCodesLeft` lớn hơn 0, hãy thêm lựa
+chọn "dùng mã khôi phục" ([Mã khôi phục](/docs/recovery)). Hàm `verifyAuthGateToken` nằm ở trang
 [Verify token](/docs/verify-token).
 
 Giữ `challengeId` ở phía bạn, đừng lấy từ request. AuthGate chỉ gắn challenge với client của bạn,

@@ -129,7 +129,7 @@ riêng với PIN.
 - Request: đúng một trong ba, `{pin}`, `{credential}` hoặc `{recoveryCode}`. Mã khôi phục không phân
   biệt chữ hoa chữ thường, và bỏ qua dấu cách lẫn dấu gạch ngang.
 - Thành công: `200 {token, expiresAt, factor}`. Với mã khôi phục, `factor` là `recovery_code`, câu
-  trả lời có thêm `recoveryCodesLeft`, và token mang `amr: ["recovery_code"]`. Mã đó bị dùng hết. Xem
+  trả lời có thêm `recoveryCodesLeft`, và token mang `amr: ["recovery_code"]`. Mã đó coi như đã dùng. Xem
   [Verify token](/docs/verify-token).
 - Lỗi: `invalid_json`, `invalid_id`, `verification_failed`, `wrong_factor`, `factor_not_found`,
   `locked`, `challenge_gone`, `conflict`

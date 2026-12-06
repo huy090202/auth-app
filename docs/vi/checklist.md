@@ -55,5 +55,5 @@ Tối thiểu phải xử lý sai PIN, bị khoá và challenge hết hạn. Xem
 - Endpoint của riêng bạn có rate limit.
 - Có quy trình khôi phục cho user mất yếu tố: [mã khôi phục](/docs/recovery) cấp sau yếu tố đầu tiên,
   và quy trình thủ công của bạn cho user không còn mã nào.
-- Xoá user thì gỡ luôn các yếu tố của họ. Xem
+- Xoá user thì gỡ luôn các yếu tố và mã khôi phục của họ. Xem
   [Xem và gỡ yếu tố](/docs/enroll#xem-va-go-yeu-to).

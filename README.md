@@ -100,6 +100,7 @@ Integration docs, live on the site (the Vietnamese pages are under `/vi/docs/`):
 - [Step-up before a sensitive action](https://authgatehq.com/docs/step-up)
 - [2FA after password](https://authgatehq.com/docs/2fa-login)
 - [Passkey-only login](https://authgatehq.com/docs/passkey-login)
+- [Recovery codes](https://authgatehq.com/docs/recovery)
 - [Verify the token](https://authgatehq.com/docs/verify-token)
 - [API reference](https://authgatehq.com/docs/api)
 - [Errors](https://authgatehq.com/docs/errors)

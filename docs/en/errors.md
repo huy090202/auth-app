@@ -17,13 +17,13 @@ so don't pass these responses straight through.
 | `404 factor_not_found` | The subject has no factor of this kind. | Offer another factor. Offer enrollment only in a full session, after a step-up if the user has any factor. Otherwise someone who only knows the password can enroll their own PIN and pass 2FA. On passkey-only login, use the same answer you give an unknown username. |
 | `400 registration_failed` | The passkey response didn't verify, often because `rpId` or `origins` don't match the page. | Start the registration again. |
 | `404 factor_not_found` for `recovery_code` | The subject has no recovery codes left. | Offer another factor, or your own recovery. See [Recovery codes](/docs/recovery). |
+| `409 conflict` | Issuing recovery codes raced another regeneration or a code being used. | Retry the call. |
 | `429 rate_limited` + `Retry-After` | Your client went over its rate limit. The limit covers all your calls together, not each user. | Ask the user to try again shortly. Wait at least `Retry-After` seconds before repeating the call. |
 
 ## Errors that mean a bug or a setup problem
 
 | Status and code | What happened | What to do |
 |---|---|---|
-| `409 conflict` | Issuing recovery codes raced another regeneration or a code being used. | Retry the call. |
 | `401 unauthorized` | The key is missing, wrong or past its grace period, your client is disabled, or AuthGate couldn't look it up. The body never says which. | Check your configured key. If it is right, retry before asking for a new one. |
 | `400 invalid_json` | The body isn't valid JSON, has a field of the wrong type or is over 1 MiB, is missing `credential` on a finish call, or doesn't send exactly one of `pin`, `credential` and `recoveryCode` on a verify call. | Fix the request. |
 | `400 invalid_id` | `subjectId` or `purpose` is missing or empty, an id is over 256 bytes or contains `#`, or the `subjectId` of a passkey registration is over 64 bytes. | Fix the request. |

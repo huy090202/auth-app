@@ -17,13 +17,13 @@ AuthGate trả lỗi dạng status kèm `{"error": "<code>"}`. Backend của b�
 | `404 factor_not_found` | Subject chưa có loại yếu tố này. | Đề nghị yếu tố khác. Chỉ mời đăng ký khi user có session đầy đủ, và phải qua step-up nếu user đã có yếu tố. Nếu không, người chỉ biết mật khẩu có thể tự đăng ký PIN rồi qua luôn 2FA. Đăng nhập chỉ bằng passkey thì trả đúng câu bạn dùng cho username không tồn tại. |
 | `400 registration_failed` | Response của passkey không hợp lệ, thường do `rpId` hoặc `origins` không khớp với trang. | Làm lại registration từ đầu. |
 | `404 factor_not_found` với `recovery_code` | Subject không còn mã khôi phục nào. | Đề nghị yếu tố khác, hoặc quy trình khôi phục của bạn. Xem [Mã khôi phục](/docs/recovery). |
+| `409 conflict` | Việc cấp mã khôi phục chạy đua với một lần tạo mới khác, hoặc với một lần dùng mã. | Gọi lại. |
 | `429 rate_limited` + `Retry-After` | Client của bạn đã vượt rate limit. Limit tính chung cho mọi call của bạn, không tính riêng từng user. | Báo user lát nữa thử lại. Chờ ít nhất `Retry-After` giây rồi mới gọi lại call đó. |
 
 ## Lỗi do bug hoặc cấu hình
 
 | Status và mã | Chuyện gì xảy ra | Nên làm gì |
 |---|---|---|
-| `409 conflict` | Việc cấp mã khôi phục chạy đua với một lần tạo mới khác, hoặc với một lần dùng mã. | Gọi lại. |
 | `401 unauthorized` | Key thiếu, sai, hoặc là key cũ đã quá thời gian còn dùng được sau khi đổi key. Cũng có thể client của bạn đang bị tắt, hoặc AuthGate không tra được key. Body không bao giờ nói rõ lý do. | Kiểm tra key đang cấu hình. Key đúng thì thử lại trước khi xin key mới. |
 | `400 invalid_json` | Body không phải JSON hợp lệ, có field sai kiểu hoặc lớn quá 1 MiB. Cũng có thể call finish thiếu `credential`, hoặc call verify không gửi đúng một trong ba `pin`, `credential` và `recoveryCode`. | Sửa request. |
 | `400 invalid_id` | `subjectId` hoặc `purpose` bị thiếu hay rỗng, một id dài quá 256 byte hay chứa `#`, hoặc `subjectId` của registration passkey dài quá 64 byte. | Sửa request. |
